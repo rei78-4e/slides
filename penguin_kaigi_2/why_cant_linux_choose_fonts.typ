@@ -2,7 +2,11 @@
 // #import themes.simple: *
 #import "paper-theme.typ": *
 
-#show: paper-theme.with(aspect-ratio: "16-9")
+#show: paper-theme.with(
+  aspect-ratio: "16-9",
+  // `--input handout=true` で #pause を無効化した配布用 PDF になる
+  config-common(handout: sys.inputs.at("handout", default: "false") == "true"),
+)
 
 #set quote(block: true)
 #let glyph(x) = [「#x」]
