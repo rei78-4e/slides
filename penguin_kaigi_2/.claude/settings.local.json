@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(typst fonts *)",
+      "Bash(typst --version)",
+      "Bash(typst compile *)",
+      "Bash(echo \"EXIT:$?\")"
+    ]
+  }
+}

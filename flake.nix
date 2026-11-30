@@ -1,5 +1,5 @@
 {
-  description = "Typst development environment";
+  description = "Typst and Rust development environment";
 
   inputs = {
     # nixos-unstable は現在 aarch64-darwin で appstream のビルドが壊れている
@@ -37,6 +37,14 @@
             pdfcpu
 
             presenterm
+
+            # rust
+            rustc
+            cargo
+            rust-analyzer
+            clippy
+            rustfmt
+            irust
           ];
           shellHook = ''
             unset SOURCE_DATE_EPOCH
