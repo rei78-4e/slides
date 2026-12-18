@@ -5,8 +5,6 @@
 #import "@preview/iridis:0.2.0": iridis-show
 #import "@preview/diagraph:0.3.8": *
 
-
-// 基準の大きさ（テーマ既定と同じ25pt）。本文以外はこの倍数で決める
 #let rem = 25pt
 
 #set text(lang: "ja")
@@ -18,15 +16,15 @@
   it
 }
 
+// raw code style
+
 #show raw: set text(
   //font: "Monaspace Radon SemiWide",
   font: "Monaspace Krypton",
   weight: "bold",
   size: 1em,
 )
-
 #show raw.where(block: true): set text(size: 0.8em)
-
 #show raw.where(block: true): block.with(
   fill: luma(240),
   inset: 10pt,
@@ -35,14 +33,12 @@
   above: 1em,
   below: 1em,
 )
-
 #show raw.where(block: false): box.with(
   fill: luma(240),
   inset: (x: 10pt),
   outset: (y: 10pt),
   radius: 3pt,
 )
-
 #show raw: it => if it.lang == "ocaml" { it } else { iridis-show(it) }
 
 #let (fact-counter, fact-box, fact, show-fact) = make-frame(
@@ -62,7 +58,7 @@
   ..it.children.map(i => (strong(i.term), i.description)).flatten()
 )
 
-// 見出し1のページ（ここでは見出しの改行がそのまま出る）
+// page of heading 1
 #let my-section-slide(config: (:), level: 1, numbered: true, body) = touying-slide-wrapper(self => {
   touying-slide(self: self, config: config, align(center + horizon, text(
     size: 3 * rem,
@@ -73,7 +69,6 @@
 
 #show: simple-theme.with(
   aspect-ratio: "16-9",
-  // 左上のヘッダーでは見出しの改行を空白に置き換える
   header: self => {
     show linebreak: [ ]
     utils.display-current-heading(
@@ -89,12 +84,12 @@
     show linebreak: [ ]
     utils.display-current-heading(level: 2)
   })),
-  config-info(
-    title: [`|>`と`->>`は違うから!],
-    author: [reiharu],
-    date: datetime.today(),
-    institution: [University],
-  ),
+//  config-info(
+//    title: [`|>`と`->>`は違うから!],
+//    author: [reiharu],
+//    date: datetime.today(),
+//    institution: [University],
+//  ),
 )
 
 #show: show-theorion
@@ -120,6 +115,8 @@
 
 #title-slide[
   #text(size: 2 * rem, weight: "bold")[`|>`と`->>`は違うから!]
+
+  reiharu
 ]
 
 = Pipe
@@ -129,10 +126,8 @@
 #pause
 
 #align(center)[
-  `|>`, #pause `|`, #pause `->`, #pause `->>`, #pause `%>%`
+  `|>`, #pause `|`, #pause `->>`
 ]
-
-#pause
 
 #pagebreak()
 
@@ -158,7 +153,7 @@ Clojureのpipe(threading macro)
 
 = $ "pipeline" != "pipe" $
 
-shの`|`はpipeじゃない -> pipeline
+(おまけ) shの`|`はpipeじゃない -> pipeline
 
 #pause
 
@@ -231,7 +226,7 @@ rg -i "error" app.log | wc -l
 
 #pause
 
-- Clojureの`->>`は左辺の式を右辺の関数呼び出しの最後の引数に_展開_する*マクロ*
+- Clojureの`->>`は左辺の式を右辺の関数呼び出しの\ 最後の引数に_展開_する*マクロ*
 
 = pipe関数
 
@@ -249,19 +244,25 @@ inc 2;; (* 3 *)
 
 #pause
 
-`add`に`1`を適用する -> カリー化
+`add`に`1`を適用する -> カリー化 -> を`inc`に束縛
 
 #pause
 
-に`2`を適用する
+`inc`に`2`を適用する -> `3`
 
 == `|>`はそれを利用する\ 関数
 
+`List.filter`は`cond`, `list`の順に引数を取る
+
 ```ocaml
-2 |> inc (* 3 *)
+[1; 2; 3; 4; 5] (* 改行は特に意味なし *)
+|> List.filter (fun x -> x mod 2 = 0) (* ここに[1; 2; 3; 4; 5] *)
 ```
 
-右辺の値(`2`)を左辺の関数(`inc`)に適用する
+
+```ocaml
+[2; 4] |> List.map (fun x -> x * x) (* ここに[2; 4] *)
+```
 
 = pipeマクロ
 
@@ -269,31 +270,21 @@ Clojureの`->>`はマクロ
 
 ```clojure
 (->> [1 2 3 4 5]
-     (filter even?)  ;; 2 4
-     (map #(* % %))) ;; 4 16
+                ;;↓ここにListが欲しい
+     (filter even? )  ;; 2 4
+                ;;↓ここにListが欲しい
+     (map #(* % %) )) ;; 4 16
 ```
 
 #pause
 
 👆が👇になる
 
-#pause
-
 ```clojure
 (map #(* % %) (filter even? [1 2 3 4 5]))
 ```
 
-#pause
-
-`->>`は先頭の値(`[1 2 3 4 5]`)を\ その後の関数の*最後の引数*に渡していく_マクロ_
-
-== `->`は逆
-
-```clojure
-(-> "  Hello World  "
-    clojure.string/trim
-    clojure.string/lower-case)
-```
+実体は関数の入れ子呼び出し
 
 == 操作する値がどの位置の引数になるか
 
@@ -301,13 +292,19 @@ Clojureの`->>`はマクロ
 
 #pause
 
+#[
 / `(map 処理 値)`: _最後の引数_が操作する値
 / `(replace 値 regex)`: _最初の引数_が操作する値
+]
+
+関数によってマクロで展開したい値の位置が異なる
 
 #pause
 
-/ `->>`: 次の関数の最後の引数に渡すように置換する
-/ `->`: 次の関数の最初の引数に渡すように置換する
+#[
+/ `->>`: 次の関数の_最後の引数_に渡すように置換する
+/ `->`: 次の関数の_最初の引数_に渡すように置換する
+]
 
 = 動くレイヤーが違う
 
@@ -317,10 +314,11 @@ Clojureの`->>`はマクロ
 
 #statement[動作や意味が異なる！]
 
-
 = :wq
 
 / font(body): Yusei Magic
 / font(mono): Monaspace Krypton
 / tool: Typst
-  / plugins: touying, theorion, iridis
+/ plugins: touying, theorion, iridis
+/ edit: reiharu
+/ compiled: #datetime.today().display()
